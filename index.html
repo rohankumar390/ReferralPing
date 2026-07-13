@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LinkedIn Outreach Message Generator</title>
+<link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.3/css/bootstrap.min.css" rel="stylesheet">
+<style>
+  body { background: #f5f6f8; padding-bottom: 60px; }
+  .card { max-width: 720px; margin: 30px auto; }
+  #generatedText { white-space: pre-wrap; font-family: inherit; min-height: 140px; background: #fff; }
+  .char-counter { font-size: 0.85rem; }
+  .char-counter.over { color: #dc3545; font-weight: bold; }
+  .history-item { cursor: default; }
+  .history-preview { font-size: 0.85rem; color: #555; white-space: pre-wrap; }
+  .badge-type { font-size: 0.7rem; }
+  .footer-note { text-align: center; color: #999; font-size: 0.8rem; margin-top: 20px; }
+  .confirm-box { background: #fff3cd; border: 1px solid #ffe69c; border-radius: 6px; padding: 8px 12px; }
+</style>
+</head>
+<body>
+
+<div class="container">
+  <h3 class="text-center mt-4 mb-1">LinkedIn Outreach Message Generator</h3>
+  <p class="text-center text-muted small mb-3">Made by Rohan</p>
+
+  <div class="card shadow-sm">
+    <div class="card-body">
+
+      <!-- Tabs -->
+      <ul class="nav nav-tabs mb-3" id="tabSwitch">
+        <li class="nav-item">
+          <button class="nav-link active" data-tab="connection" type="button">Connection Request Note</button>
+        </li>
+        <li class="nav-item">
+          <button class="nav-link" data-tab="message" type="button">Main Message</button>
+        </li>
+      </ul>
+
+      <!-- Shared fields -->
+      <div class="row g-2 mb-2">
+        <div class="col-md-6">
+          <label class="form-label">Name</label>
+          <input type="text" class="form-control" id="fieldName" placeholder="e.g. Sumit">
+        </div>
+        <div class="col-md-6" id="skillFieldWrap">
+          <label class="form-label">Skill / Stack</label>
+          <select class="form-select" id="fieldSkill">
+            <option value="">-- Select --</option>
+            <option value="frontend development with React.js and Next.js">Frontend (React / Next.js)</option>
+            <option value="frontend development with Angular">Frontend (Angular)</option>
+            <option value="frontend development with Vue.js">Frontend (Vue.js)</option>
+            <option value="NetSuite SuiteCommerce Advanced (SCA) development">NetSuite SCA</option>
+            <option value="Java development">Java</option>
+            <option value="Java backend development">Java Backend</option>
+            <option value="Python development">Python</option>
+            <option value="Python backend development">Python Backend</option>
+            <option value="Node.js backend development">Node.js Backend</option>
+            <option value="full-stack development (MERN stack)">Full Stack (MERN)</option>
+            <option value=".NET development">.NET</option>
+            <option value="PHP development">PHP</option>
+            <option value="mobile app development (Android)">Mobile (Android)</option>
+            <option value="mobile app development (iOS)">Mobile (iOS)</option>
+            <option value="mobile app development (React Native)">Mobile (React Native)</option>
+            <option value="DevOps and cloud infrastructure">DevOps / Cloud</option>
+            <option value="data engineering">Data Engineering</option>
+            <option value="QA and software testing">QA / Testing</option>
+            <option value="general frontend and full-stack web development">General Frontend / Full-stack</option>
+            <option value="custom">Custom (type below)</option>
+          </select>
+          <input type="text" class="form-control mt-1 d-none" id="fieldSkillCustom" placeholder="Type your custom skill">
+        </div>
+      </div>
+
+      <div class="row g-2 mb-2">
+        <div class="col-md-6">
+          <label class="form-label">Job Role</label>
+          <input type="text" class="form-control" id="fieldRole" placeholder="e.g. Senior Frontend Developer">
+        </div>
+        <div class="col-md-6">
+          <label class="form-label">Company Name</label>
+          <input type="text" class="form-control" id="fieldCompany" placeholder="e.g. TO THE NEW">
+        </div>
+      </div>
+
+      <!-- URL field, only for Main Message -->
+      <div class="mb-2 d-none" id="urlFieldWrap">
+        <label class="form-label">Job Link (URL)</label>
+        <input type="text" class="form-control" id="fieldUrl" placeholder="https://...">
+      </div>
+
+      <div class="d-flex gap-2 mt-3 mb-3">
+        <button class="btn btn-primary" id="generateBtn">Generate</button>
+        <button class="btn btn-outline-secondary" id="clearFieldsBtn">Clear Fields</button>
+      </div>
+
+      <!-- Generated text -->
+      <label class="form-label">Generated Message</label>
+      <textarea class="form-control" id="generatedText" readonly></textarea>
+
+      <div class="d-flex justify-content-between align-items-center mt-2">
+        <span class="char-counter" id="charCounter"></span>
+        <div>
+          <button class="btn btn-success btn-sm" id="copyBtn">Copy to Clipboard</button>
+          <span class="text-success ms-2 d-none" id="copiedMsg">Copied!</span>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- History -->
+  <div class="card shadow-sm">
+    <div class="card-body">
+      <div class="d-flex justify-content-between align-items-center mb-2">
+        <h6 class="mb-0">History</h6>
+        <button class="btn btn-outline-danger btn-sm" id="clearHistoryBtn">Clear All</button>
+      </div>
+
+      <div id="clearConfirmBox" class="confirm-box d-none mb-2">
+        Clear all history? This can't be undone.
+        <button class="btn btn-sm btn-danger ms-2" id="confirmClearBtn">Yes, clear</button>
+        <button class="btn btn-sm btn-secondary ms-1" id="cancelClearBtn">Cancel</button>
+      </div>
+
+      <div id="historyList" class="list-group"></div>
+      <div id="historyEmpty" class="text-muted small">No messages generated yet.</div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+const LS_FIELDS = 'outreach_fields_v1';
+const LS_HISTORY = 'outreach_history_v1';
+
+let currentTab = 'connection';
+
+const nameEl = document.getElementById('fieldName');
+const skillEl = document.getElementById('fieldSkill');
+const skillFieldWrap = document.getElementById('skillFieldWrap');
+const skillCustomEl = document.getElementById('fieldSkillCustom');
+const roleEl = document.getElementById('fieldRole');
+const companyEl = document.getElementById('fieldCompany');
+const urlEl = document.getElementById('fieldUrl');
+const urlWrap = document.getElementById('urlFieldWrap');
+const generatedText = document.getElementById('generatedText');
+const charCounter = document.getElementById('charCounter');
+const copiedMsg = document.getElementById('copiedMsg');
+const historyList = document.getElementById('historyList');
+const historyEmpty = document.getElementById('historyEmpty');
+const clearConfirmBox = document.getElementById('clearConfirmBox');
+
+// ---------- Tab switching ----------
+document.querySelectorAll('#tabSwitch .nav-link').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('#tabSwitch .nav-link').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    currentTab = btn.dataset.tab;
+    urlWrap.classList.toggle('d-none', currentTab !== 'message');
+    skillFieldWrap.classList.toggle('d-none', currentTab !== 'message');
+    generatedText.value = '';
+    updateCharCounter();
+  });
+});
+
+// ---------- Skill custom toggle ----------
+skillEl.addEventListener('change', () => {
+  skillCustomEl.classList.toggle('d-none', skillEl.value !== 'custom');
+  saveFields();
+});
+
+function getSkillValue() {
+  return skillEl.value === 'custom' ? skillCustomEl.value.trim() : skillEl.value;
+}
+
+// ---------- Save / load field values (remember last used) ----------
+function saveFields() {
+  const data = {
+    name: nameEl.value,
+    skill: skillEl.value,
+    skillCustom: skillCustomEl.value,
+    role: roleEl.value,
+    company: companyEl.value,
+    url: urlEl.value
+  };
+  localStorage.setItem(LS_FIELDS, JSON.stringify(data));
+}
+
+function loadFields() {
+  const raw = localStorage.getItem(LS_FIELDS);
+  if (!raw) return;
+  try {
+    const data = JSON.parse(raw);
+    nameEl.value = data.name || '';
+    skillEl.value = data.skill || '';
+    skillCustomEl.value = data.skillCustom || '';
+    roleEl.value = data.role || '';
+    companyEl.value = data.company || '';
+    urlEl.value = data.url || '';
+    skillCustomEl.classList.toggle('d-none', skillEl.value !== 'custom');
+  } catch (e) { /* ignore */ }
+}
+
+[nameEl, skillCustomEl, roleEl, companyEl, urlEl].forEach(el => {
+  el.addEventListener('input', saveFields);
+});
+
+document.getElementById('clearFieldsBtn').addEventListener('click', () => {
+  nameEl.value = '';
+  skillEl.value = '';
+  skillCustomEl.value = '';
+  skillCustomEl.classList.add('d-none');
+  roleEl.value = '';
+  companyEl.value = '';
+  urlEl.value = '';
+  generatedText.value = '';
+  saveFields();
+  updateCharCounter();
+});
+
+// ---------- Message generation ----------
+function generateMessage() {
+  const name = nameEl.value.trim() || '[Name]';
+  const role = roleEl.value.trim() || '[Job Role]';
+  const company = companyEl.value.trim() || '[Company]';
+  const url = urlEl.value.trim() || '[URL]';
+  const skill = getSkillValue();
+
+  let text = '';
+  if (currentTab === 'connection') {
+    text = `Hi ${name},\n\nCame across the ${role} opening at ${company} — would love to connect\nregarding this role.\n\nThanks,\nRohan`;
+  } else {
+    let body;
+    if (skill) {
+      body = `I came across the ${role} opportunity at ${company}. I also have experience\nin ${skill}, which aligns well with this role.`;
+    } else {
+      body = `I came across the ${role} opportunity at ${company} and it aligns well with\nmy experience.`;
+    }
+    text = `Hi ${name},\n\n${body}\n\nI'd really appreciate it if we could connect regarding this role — happy to\nshare my resume or any details that'd help.\n\nJob link: ${url}\n\nThanks and regards,\nRohan Kumar`;
+  }
+  generatedText.value = text;
+  updateCharCounter();
+  addHistoryEntry(text);
+}
+
+document.getElementById('generateBtn').addEventListener('click', generateMessage);
+
+// ---------- Character counter (LinkedIn connection note limit = 300) ----------
+function updateCharCounter() {
+  if (currentTab !== 'connection') {
+    charCounter.textContent = '';
+    charCounter.classList.remove('over');
+    return;
+  }
+  const len = generatedText.value.length;
+  charCounter.textContent = `${len} / 300 characters (LinkedIn connection note limit)`;
+  charCounter.classList.toggle('over', len > 300);
+}
+
+// ---------- Copy to clipboard ----------
+document.getElementById('copyBtn').addEventListener('click', () => {
+  if (!generatedText.value) return;
+  navigator.clipboard.writeText(generatedText.value).then(() => {
+    copiedMsg.classList.remove('d-none');
+    setTimeout(() => copiedMsg.classList.add('d-none'), 1500);
+  }).catch(() => {
+    // fallback for environments where clipboard API is blocked
+    generatedText.removeAttribute('readonly');
+    generatedText.select();
+    document.execCommand('copy');
+    generatedText.setAttribute('readonly', true);
+    copiedMsg.classList.remove('d-none');
+    setTimeout(() => copiedMsg.classList.add('d-none'), 1500);
+  });
+});
+
+// ---------- History ----------
+function loadHistory() {
+  const raw = localStorage.getItem(LS_HISTORY);
+  if (!raw) return [];
+  try { return JSON.parse(raw); } catch (e) { return []; }
+}
+
+function saveHistory(list) {
+  localStorage.setItem(LS_HISTORY, JSON.stringify(list));
+}
+
+function addHistoryEntry(text) {
+  const list = loadHistory();
+  list.unshift({
+    type: currentTab === 'connection' ? 'Connection Note' : 'Main Message',
+    company: companyEl.value.trim() || '[Company]',
+    role: roleEl.value.trim() || '[Job Role]',
+    name: nameEl.value.trim() || '[Name]',
+    date: new Date().toLocaleString(),
+    text: text
+  });
+  saveHistory(list.slice(0, 100)); // cap history at 100 entries
+  renderHistory();
+}
+
+function renderHistory() {
+  const list = loadHistory();
+  historyList.innerHTML = '';
+  historyEmpty.classList.toggle('d-none', list.length > 0);
+
+  list.forEach((item, idx) => {
+    const wrap = document.createElement('div');
+    wrap.className = 'list-group-item history-item';
+    wrap.innerHTML = `
+      <div class="d-flex justify-content-between">
+        <div>
+          <span class="badge bg-secondary badge-type">${item.type}</span>
+          <strong class="ms-1">${item.company}</strong> — ${item.role} — ${item.name}
+          <div class="text-muted small">${item.date}</div>
+        </div>
+        <button class="btn btn-sm btn-outline-danger delete-history-btn" data-idx="${idx}">Delete</button>
+      </div>
+      <div class="history-preview mt-1">${item.text}</div>
+    `;
+    wrap.querySelector('.delete-history-btn').addEventListener('click', () => {
+      const l = loadHistory();
+      l.splice(idx, 1);
+      saveHistory(l);
+      renderHistory();
+    });
+    historyList.appendChild(wrap);
+  });
+}
+
+// Clear All history — custom inline confirm (native confirm() can be blocked
+// inside sandboxed/embedded previews, so we avoid relying on it)
+document.getElementById('clearHistoryBtn').addEventListener('click', () => {
+  clearConfirmBox.classList.remove('d-none');
+});
+document.getElementById('cancelClearBtn').addEventListener('click', () => {
+  clearConfirmBox.classList.add('d-none');
+});
+document.getElementById('confirmClearBtn').addEventListener('click', () => {
+  saveHistory([]);
+  renderHistory();
+  clearConfirmBox.classList.add('d-none');
+});
+
+// ---------- Init ----------
+loadFields();
+skillFieldWrap.classList.toggle('d-none', currentTab !== 'message');
+renderHistory();
+updateCharCounter();
+</script>
+
+</body>
+</html>
