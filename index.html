@@ -1,52 +1,452 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" theme="dark">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>LinkedIn Outreach Message Generator</title>
+<title>ReferralPing - Premium LinkedIn Outreach Generator</title>
 <link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.3/css/bootstrap.min.css" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 <style>
-  body { background: #f5f6f8; padding-bottom: 60px; }
-  .card { max-width: 720px; margin: 30px auto; }
-  #generatedText { white-space: pre-wrap; font-family: inherit; min-height: 140px; background: #fff; }
-  .char-counter { font-size: 0.85rem; }
-  .char-counter.over { color: #dc3545; font-weight: bold; }
-  .history-item { cursor: default; }
-  .history-preview { font-size: 0.85rem; color: #555; white-space: pre-wrap; }
-  .badge-type { font-size: 0.7rem; }
-  .footer-note { text-align: center; color: #999; font-size: 0.8rem; margin-top: 20px; }
-  .confirm-box { background: #fff3cd; border: 1px solid #ffe69c; border-radius: 6px; padding: 8px 12px; }
+  :root[theme="dark"] {
+    --bg-gradient: linear-gradient(135deg, #0b0f19 0%, #111827 50%, #1e1b4b 100%);
+    --card-bg: rgba(17, 24, 39, 0.7);
+    --card-border: rgba(255, 255, 255, 0.06);
+    --text-main: #f3f4f6;
+    --text-muted: #9ca3af;
+    --accent-color: #6366f1;
+    --accent-hover: #4f46e5;
+    --accent-gradient: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%);
+    --accent-glow: rgba(99, 102, 241, 0.15);
+    --success-color: #10b981;
+    --danger-color: #ef4444;
+    --danger-hover: #dc2626;
+    --input-bg: rgba(15, 23, 42, 0.6);
+    --input-border: rgba(255, 255, 255, 0.1);
+    --input-focus-border: #6366f1;
+    --input-focus-glow: rgba(99, 102, 241, 0.25);
+    --textarea-bg: rgba(15, 23, 42, 0.7);
+    --card-shadow: 0 20px 40px -15px rgba(0, 0, 0, 0.5);
+    --badge-bg: rgba(99, 102, 241, 0.15);
+    --badge-text: #a5b4fc;
+    --tab-inactive-bg: rgba(255, 255, 255, 0.03);
+    --tab-active-bg: #6366f1;
+    --tab-active-text: #ffffff;
+    --scrollbar-thumb: #374151;
+    --scrollbar-thumb-hover: #4b5563;
+  }
+
+  :root[theme="light"] {
+    --bg-gradient: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 50%, #e2e8f0 100%);
+    --card-bg: rgba(255, 255, 255, 0.8);
+    --card-border: rgba(0, 0, 0, 0.06);
+    --text-main: #0f172a;
+    --text-muted: #64748b;
+    --accent-color: #4f46e5;
+    --accent-hover: #4338ca;
+    --accent-gradient: linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%);
+    --accent-glow: rgba(79, 70, 229, 0.1);
+    --success-color: #059669;
+    --danger-color: #dc2626;
+    --danger-hover: #b91c1c;
+    --input-bg: rgba(255, 255, 255, 0.9);
+    --input-border: rgba(0, 0, 0, 0.12);
+    --input-focus-border: #4f46e5;
+    --input-focus-glow: rgba(79, 70, 229, 0.2);
+    --textarea-bg: rgba(255, 255, 255, 0.95);
+    --card-shadow: 0 20px 40px -15px rgba(0, 0, 0, 0.05);
+    --badge-bg: rgba(79, 70, 229, 0.08);
+    --badge-text: #4f46e5;
+    --tab-inactive-bg: rgba(0, 0, 0, 0.03);
+    --tab-active-bg: #4f46e5;
+    --tab-active-text: #ffffff;
+    --scrollbar-thumb: #cbd5e1;
+    --scrollbar-thumb-hover: #94a3b8;
+  }
+
+  body {
+    background: var(--bg-gradient);
+    color: var(--text-main);
+    font-family: 'Outfit', sans-serif;
+    min-height: 100vh;
+    padding-bottom: 80px;
+    transition: background 0.3s ease, color 0.3s ease;
+  }
+
+  /* Custom Scrollbars */
+  ::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+  ::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  ::-webkit-scrollbar-thumb {
+    background: var(--scrollbar-thumb);
+    border-radius: 4px;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: var(--scrollbar-thumb-hover);
+  }
+
+  /* Header Styles */
+  .app-header {
+    margin-top: 2.5rem;
+    margin-bottom: 2rem;
+    position: relative;
+  }
+  .app-title {
+    font-weight: 700;
+    letter-spacing: -0.5px;
+    background: linear-gradient(to right, #818cf8, #c084fc);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    display: inline-block;
+  }
+  :root[theme="light"] .app-title {
+    background: linear-gradient(to right, #4f46e5, #7c3aed);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+
+  .theme-toggle-btn {
+    position: absolute;
+    right: 0;
+    top: 50%;
+    transform: translateY(-50%);
+    background: var(--card-bg);
+    border: 1px solid var(--card-border);
+    color: var(--text-main);
+    border-radius: 50px;
+    padding: 8px 16px;
+    font-size: 0.9rem;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    cursor: pointer;
+    box-shadow: var(--card-shadow);
+    transition: all 0.3s ease;
+  }
+  .theme-toggle-btn:hover {
+    border-color: var(--accent-color);
+    box-shadow: 0 0 10px var(--accent-glow);
+  }
+
+  /* Card and UI Container styles */
+  .glass-card {
+    background: var(--card-bg);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border: 1px solid var(--card-border);
+    border-radius: 20px;
+    box-shadow: var(--card-shadow);
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+    max-width: 800px;
+    width: 100%;
+    margin: 0 auto 24px auto;
+    overflow: hidden;
+  }
+  .glass-card-body {
+    padding: 2.2rem;
+  }
+
+  /* Sliding Tab Control */
+  .tabs-container {
+    background: var(--tab-inactive-bg);
+    padding: 4px;
+    border-radius: 12px;
+    display: flex;
+    margin-bottom: 2rem;
+    border: 1px solid var(--card-border);
+  }
+  .tab-btn {
+    flex: 1;
+    border: none;
+    background: transparent;
+    color: var(--text-muted);
+    padding: 10px 16px;
+    font-weight: 500;
+    font-size: 0.95rem;
+    border-radius: 10px;
+    cursor: pointer;
+    transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+  .tab-btn.active {
+    background: var(--tab-active-bg);
+    color: var(--tab-active-text);
+    box-shadow: 0 4px 12px rgba(99, 102, 241, 0.25);
+  }
+
+  /* Form Elements */
+  .form-label {
+    font-weight: 500;
+    color: var(--text-main);
+    margin-bottom: 0.5rem;
+    font-size: 0.9rem;
+    letter-spacing: 0.2px;
+  }
+  .form-control, .form-select {
+    background: var(--input-bg);
+    border: 1px solid var(--input-border);
+    color: var(--text-main) !important;
+    border-radius: 10px;
+    padding: 11px 16px;
+    font-size: 0.95rem;
+    font-family: inherit;
+    transition: all 0.2s ease;
+  }
+  .form-control::placeholder {
+    color: var(--text-muted);
+    opacity: 0.6;
+  }
+  .form-control:focus, .form-select:focus {
+    background: var(--input-bg);
+    border-color: var(--input-focus-border);
+    box-shadow: 0 0 0 3px var(--input-focus-glow);
+    outline: none;
+  }
+  .form-select option {
+    background: #111827;
+    color: #f3f4f6;
+  }
+  :root[theme="light"] .form-select option {
+    background: #ffffff;
+    color: #0f172a;
+  }
+
+  /* Buttons */
+  .btn-accent {
+    background: var(--accent-gradient);
+    border: none;
+    color: #ffffff;
+    font-weight: 600;
+    border-radius: 10px;
+    padding: 12px 24px;
+    transition: all 0.2s ease;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    box-shadow: 0 4px 12px rgba(99, 102, 241, 0.2);
+  }
+  .btn-accent:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 6px 20px rgba(99, 102, 241, 0.35);
+    opacity: 0.95;
+  }
+  .btn-accent:active {
+    transform: translateY(1px);
+  }
+
+  .btn-outline-custom {
+    background: transparent;
+    border: 1px solid var(--input-border);
+    color: var(--text-main);
+    font-weight: 500;
+    border-radius: 10px;
+    padding: 12px 24px;
+    transition: all 0.2s ease;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+  }
+  .btn-outline-custom:hover {
+    background: var(--tab-inactive-bg);
+    border-color: var(--text-muted);
+  }
+
+  /* Output Section */
+  .output-container {
+    margin-top: 1.5rem;
+    position: relative;
+  }
+  .generated-textarea {
+    min-height: 220px;
+    background: var(--textarea-bg);
+    border: 1px solid var(--input-border);
+    color: var(--text-main);
+    border-radius: 12px;
+    padding: 16px;
+    font-size: 0.95rem;
+    line-height: 1.6;
+    width: 100%;
+    resize: vertical;
+    transition: border-color 0.2s ease;
+    font-family: inherit;
+  }
+  .generated-textarea:focus {
+    border-color: var(--accent-color);
+    outline: none;
+  }
+
+  .char-counter {
+    font-size: 0.85rem;
+    color: var(--text-muted);
+    font-weight: 400;
+  }
+  .char-counter.near-limit {
+    color: #eab308;
+    font-weight: 500;
+  }
+  .char-counter.over {
+    color: var(--danger-color);
+    font-weight: 600;
+    animation: shake 0.3s ease-in-out;
+  }
+
+  @keyframes shake {
+    0%, 100% { transform: translateX(0); }
+    25% { transform: translateX(-4px); }
+    75% { transform: translateX(4px); }
+  }
+
+  /* History list styles */
+  .history-header {
+    border-bottom: 1px solid var(--card-border);
+    padding-bottom: 1rem;
+    margin-bottom: 1.2rem;
+  }
+  .history-item {
+    background: rgba(255, 255, 255, 0.02);
+    border: 1px solid var(--card-border);
+    border-radius: 12px;
+    padding: 16px;
+    margin-bottom: 12px;
+    transition: all 0.2s ease;
+  }
+  :root[theme="light"] .history-item {
+    background: rgba(0, 0, 0, 0.01);
+  }
+  .history-item:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+    border-color: rgba(99, 102, 241, 0.3);
+  }
+  .badge-custom {
+    background: var(--badge-bg);
+    color: var(--badge-text);
+    padding: 4px 8px;
+    border-radius: 6px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.3px;
+  }
+  .history-preview {
+    font-size: 0.9rem;
+    color: var(--text-muted);
+    white-space: pre-wrap;
+    background: rgba(0, 0, 0, 0.15);
+    padding: 10px 14px;
+    border-radius: 8px;
+    border: 1px solid rgba(255, 255, 255, 0.02);
+    line-height: 1.5;
+  }
+  :root[theme="light"] .history-preview {
+    background: rgba(0, 0, 0, 0.03);
+    border: 1px solid rgba(0, 0, 0, 0.03);
+  }
+
+  /* Inline Notification / Confirm Box */
+  .confirm-box {
+    background: rgba(234, 179, 8, 0.1);
+    border: 1px solid rgba(234, 179, 8, 0.2);
+    border-radius: 10px;
+    padding: 12px 16px;
+    color: #fef08a;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  :root[theme="light"] .confirm-box {
+    background: rgba(234, 179, 8, 0.08);
+    border-color: rgba(234, 179, 8, 0.25);
+    color: #854d0e;
+  }
+
+  /* Utilities */
+  .copied-toast {
+    background: var(--success-color);
+    color: #ffffff;
+    padding: 6px 12px;
+    border-radius: 6px;
+    font-size: 0.85rem;
+    font-weight: 500;
+    transition: opacity 0.3s ease;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  /* Responsive Design adjustments */
+  @media (max-width: 576px) {
+    .glass-card-body {
+      padding: 1.5rem;
+    }
+    .theme-toggle-btn {
+      position: static;
+      transform: none;
+      margin: 10px auto 0 auto;
+      width: fit-content;
+    }
+    .app-header {
+      text-align: center;
+      margin-top: 1.5rem;
+    }
+    .tabs-container {
+      margin-bottom: 1.5rem;
+    }
+    .btn-action-group {
+      flex-direction: column;
+    }
+    .btn-action-group button {
+      width: 100%;
+    }
+  }
 </style>
 </head>
 <body>
 
-<div class="container">
-  <h3 class="text-center mt-4 mb-1">LinkedIn Outreach Message Generator</h3>
-  <p class="text-center text-muted small mb-3">Made by Rohan</p>
+<div class="container px-3">
+  
+  <!-- Header -->
+  <header class="app-header text-center text-sm-start d-sm-flex justify-content-between align-items-center">
+    <div>
+      <h2 class="app-title m-0">ReferralPing</h2>
+      <p class="text-muted small m-0 mt-1">LinkedIn Outreach Message Generator &bull; Designed by Rohan</p>
+    </div>
+    <button class="theme-toggle-btn" id="themeToggle">
+      <svg id="themeIcon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <!-- Sun Icon -->
+        <path d="M12 12m-4 0a4 4 0 1 0 8 0a4 4 0 1 0 -8 0" class="sun-path"></path>
+        <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" class="sun-path"></path>
+      </svg>
+      <span id="themeToggleText">Light Mode</span>
+    </button>
+  </header>
 
-  <div class="card shadow-sm">
-    <div class="card-body">
+  <!-- Main Generator Card -->
+  <div class="glass-card">
+    <div class="glass-card-body">
 
-      <!-- Tabs -->
-      <ul class="nav nav-tabs mb-3" id="tabSwitch">
-        <li class="nav-item">
-          <button class="nav-link active" data-tab="connection" type="button">Connection Request Note</button>
-        </li>
-        <li class="nav-item">
-          <button class="nav-link" data-tab="message" type="button">Main Message</button>
-        </li>
-      </ul>
+      <!-- Custom Tabs -->
+      <div class="tabs-container">
+        <button class="tab-btn active" id="tabConnection" onclick="switchTab('connection')">Connection Note</button>
+        <button class="tab-btn" id="tabMessage" onclick="switchTab('message')">Main Message</button>
+      </div>
 
-      <!-- Shared fields -->
-      <div class="row g-2 mb-2">
+      <!-- Input Form -->
+      <div class="row g-3 mb-3">
         <div class="col-md-6">
-          <label class="form-label">Name</label>
+          <label class="form-label" for="fieldName">Name of Contact</label>
           <input type="text" class="form-control" id="fieldName" placeholder="e.g. Sumit">
         </div>
         <div class="col-md-6" id="skillFieldWrap">
-          <label class="form-label">Skill / Stack</label>
+          <label class="form-label" for="fieldSkill">Skill / Tech Stack</label>
           <select class="form-select" id="fieldSkill">
-            <option value="">-- Select --</option>
+            <option value="">-- Select stack --</option>
             <option value="frontend development with React.js and Next.js">Frontend (React / Next.js)</option>
             <option value="frontend development with Angular">Frontend (Angular)</option>
             <option value="frontend development with Vue.js">Frontend (Vue.js)</option>
@@ -66,65 +466,103 @@
             <option value="data engineering">Data Engineering</option>
             <option value="QA and software testing">QA / Testing</option>
             <option value="general frontend and full-stack web development">General Frontend / Full-stack</option>
-            <option value="custom">Custom (type below)</option>
+            <option value="custom">Custom (type custom value below)</option>
           </select>
-          <input type="text" class="form-control mt-1 d-none" id="fieldSkillCustom" placeholder="Type your custom skill">
+          <input type="text" class="form-control mt-2 d-none" id="fieldSkillCustom" placeholder="Enter custom skill/stack">
         </div>
       </div>
 
-      <div class="row g-2 mb-2">
+      <div class="row g-3 mb-3">
         <div class="col-md-6">
-          <label class="form-label">Job Role</label>
+          <label class="form-label" for="fieldRole">Job Title / Role</label>
           <input type="text" class="form-control" id="fieldRole" placeholder="e.g. Senior Frontend Developer">
         </div>
         <div class="col-md-6">
-          <label class="form-label">Company Name</label>
+          <label class="form-label" for="fieldCompany">Company Name</label>
           <input type="text" class="form-control" id="fieldCompany" placeholder="e.g. TO THE NEW">
         </div>
       </div>
 
-      <!-- URL field, only for Main Message -->
-      <div class="mb-2 d-none" id="urlFieldWrap">
-        <label class="form-label">Job Link (URL)</label>
-        <input type="text" class="form-control" id="fieldUrl" placeholder="https://...">
+      <!-- Job URL (dynamic wrap for Main Message) -->
+      <div class="mb-3 d-none" id="urlFieldWrap">
+        <label class="form-label" for="fieldUrl">Job Listing Link (URL)</label>
+        <input type="text" class="form-control" id="fieldUrl" placeholder="https://linkedin.com/jobs/view/... or company portal">
       </div>
 
-      <div class="d-flex gap-2 mt-3 mb-3">
-        <button class="btn btn-primary" id="generateBtn">Generate</button>
-        <button class="btn btn-outline-secondary" id="clearFieldsBtn">Clear Fields</button>
+      <!-- Action Buttons -->
+      <div class="d-flex btn-action-group gap-2.5 gap-2 mt-4 mb-4">
+        <button class="btn-accent" id="generateBtn">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M5 12h14M12 5l7 7-7 7"/>
+          </svg>
+          Generate Message
+        </button>
+        <button class="btn-outline-custom" id="clearFieldsBtn">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 6h18M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2M10 11v6M14 11v6"/>
+          </svg>
+          Clear Fields
+        </button>
       </div>
 
-      <!-- Generated text -->
-      <label class="form-label">Generated Message</label>
-      <textarea class="form-control" id="generatedText" readonly></textarea>
+      <!-- Output Field -->
+      <div class="output-container">
+        <label class="form-label d-flex justify-content-between align-items-center" for="generatedText">
+          <span>Generated Outreach Text</span>
+          <span class="char-counter" id="charCounter"></span>
+        </label>
+        <textarea class="generated-textarea" id="generatedText" readonly placeholder="Enter inputs above and click Generate..."></textarea>
+      </div>
 
-      <div class="d-flex justify-content-between align-items-center mt-2">
-        <span class="char-counter" id="charCounter"></span>
-        <div>
-          <button class="btn btn-success btn-sm" id="copyBtn">Copy to Clipboard</button>
-          <span class="text-success ms-2 d-none" id="copiedMsg">Copied!</span>
+      <!-- Clipboard Copy and Copied Message -->
+      <div class="d-flex justify-content-end align-items-center mt-3">
+        <div class="d-flex align-items-center gap-2">
+          <span class="copied-toast d-none" id="copiedMsg">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M20 6L9 17l-5-5"/>
+            </svg>
+            Copied!
+          </span>
+          <button class="btn-accent" id="copyBtn" style="padding: 9px 18px; font-size: 0.9rem;">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+              <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+            </svg>
+            Copy Message
+          </button>
         </div>
       </div>
 
     </div>
   </div>
 
-  <!-- History -->
-  <div class="card shadow-sm">
-    <div class="card-body">
-      <div class="d-flex justify-content-between align-items-center mb-2">
-        <h6 class="mb-0">History</h6>
-        <button class="btn btn-outline-danger btn-sm" id="clearHistoryBtn">Clear All</button>
+  <!-- History Section -->
+  <div class="glass-card">
+    <div class="glass-card-body">
+      <div class="history-header d-flex justify-content-between align-items-center">
+        <h5 class="m-0 fw-semibold">Generation History</h5>
+        <button class="btn-outline-custom py-1.5 px-3" id="clearHistoryBtn" style="padding: 6px 14px; font-size: 0.85rem; border-color: rgba(239, 68, 68, 0.2); color: var(--danger-color);">
+          Clear All
+        </button>
       </div>
 
-      <div id="clearConfirmBox" class="confirm-box d-none mb-2">
-        Clear all history? This can't be undone.
-        <button class="btn btn-sm btn-danger ms-2" id="confirmClearBtn">Yes, clear</button>
-        <button class="btn btn-sm btn-secondary ms-1" id="cancelClearBtn">Cancel</button>
+      <!-- inline confirm notification -->
+      <div id="clearConfirmBox" class="confirm-box d-none mb-3">
+        <span>Are you sure? This will delete all history entries permanently.</span>
+        <div>
+          <button class="btn btn-sm btn-danger px-3 py-1.5" id="confirmClearBtn">Delete</button>
+          <button class="btn btn-sm btn-secondary px-3 py-1.5 ms-1" id="cancelClearBtn">Cancel</button>
+        </div>
       </div>
 
-      <div id="historyList" class="list-group"></div>
-      <div id="historyEmpty" class="text-muted small">No messages generated yet.</div>
+      <div id="historyList"></div>
+      <div id="historyEmpty" class="text-center text-muted py-4 small">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" class="mb-2 opacity-50" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="10"/>
+          <path d="M12 8v4l3 3"/>
+        </svg>
+        <p class="m-0">No outreach history found. Generated messages will appear here.</p>
+      </div>
     </div>
   </div>
 
@@ -133,9 +571,11 @@
 <script>
 const LS_FIELDS = 'outreach_fields_v1';
 const LS_HISTORY = 'outreach_history_v1';
+const LS_THEME = 'outreach_theme_v1';
 
 let currentTab = 'connection';
 
+// DOM elements
 const nameEl = document.getElementById('fieldName');
 const skillEl = document.getElementById('fieldSkill');
 const skillFieldWrap = document.getElementById('skillFieldWrap');
@@ -150,19 +590,52 @@ const copiedMsg = document.getElementById('copiedMsg');
 const historyList = document.getElementById('historyList');
 const historyEmpty = document.getElementById('historyEmpty');
 const clearConfirmBox = document.getElementById('clearConfirmBox');
+const themeToggle = document.getElementById('themeToggle');
+const themeToggleText = document.getElementById('themeToggleText');
+const themeIcon = document.getElementById('themeIcon');
+const htmlEl = document.documentElement;
+
+// ---------- Theme toggle ----------
+function initTheme() {
+  const savedTheme = localStorage.getItem(LS_THEME) || 'dark';
+  htmlEl.setAttribute('theme', savedTheme);
+  updateThemeUI(savedTheme);
+}
+
+function updateThemeUI(theme) {
+  if (theme === 'dark') {
+    themeToggleText.textContent = 'Light Mode';
+    themeIcon.innerHTML = `
+      <circle cx="12" cy="12" r="4"></circle>
+      <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
+    `;
+  } else {
+    themeToggleText.textContent = 'Dark Mode';
+    themeIcon.innerHTML = `
+      <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+    `;
+  }
+}
+
+themeToggle.addEventListener('click', () => {
+  const currentTheme = htmlEl.getAttribute('theme');
+  const nextTheme = currentTheme === 'dark' ? 'light' : 'dark';
+  htmlEl.setAttribute('theme', nextTheme);
+  localStorage.setItem(LS_THEME, nextTheme);
+  updateThemeUI(nextTheme);
+});
 
 // ---------- Tab switching ----------
-document.querySelectorAll('#tabSwitch .nav-link').forEach(btn => {
-  btn.addEventListener('click', () => {
-    document.querySelectorAll('#tabSwitch .nav-link').forEach(b => b.classList.remove('active'));
-    btn.classList.add('active');
-    currentTab = btn.dataset.tab;
-    urlWrap.classList.toggle('d-none', currentTab !== 'message');
-    skillFieldWrap.classList.toggle('d-none', currentTab !== 'message');
-    generatedText.value = '';
-    updateCharCounter();
-  });
-});
+function switchTab(tab) {
+  currentTab = tab;
+  document.getElementById('tabConnection').classList.toggle('active', tab === 'connection');
+  document.getElementById('tabMessage').classList.toggle('active', tab === 'message');
+
+  urlWrap.classList.toggle('d-none', tab !== 'message');
+  skillFieldWrap.classList.toggle('d-none', tab !== 'message');
+  generatedText.value = '';
+  updateCharCounter();
+}
 
 // ---------- Skill custom toggle ----------
 skillEl.addEventListener('change', () => {
@@ -174,7 +647,7 @@ function getSkillValue() {
   return skillEl.value === 'custom' ? skillCustomEl.value.trim() : skillEl.value;
 }
 
-// ---------- Save / load field values (remember last used) ----------
+// ---------- Save / load field values ----------
 function saveFields() {
   const data = {
     name: nameEl.value,
@@ -229,15 +702,19 @@ function generateMessage() {
 
   let text = '';
   if (currentTab === 'connection') {
-    text = `Hi ${name},\n\nCame across the ${role} opening at ${company} — would love to connect\nregarding this role.\n\nThanks,\nRohan`;
+    if (skill) {
+      text = `Hi ${name}, I came across the ${role} opening at ${company}. Given my experience in ${skill}, I'd love to connect for a quick word of advice or referral. Let's connect so I can share my resume!\n\nBest,\nRohan`;
+    } else {
+      text = `Hi ${name}, I came across the ${role} opening at ${company}. I would value your connection and a quick word of advice or referral. Let's connect so I can share my resume!\n\nBest,\nRohan`;
+    }
   } else {
     let body;
     if (skill) {
-      body = `I came across the ${role} opportunity at ${company}. I also have experience\nin ${skill}, which aligns well with this role.`;
+      body = `I recently came across the ${role} opening at ${company} and it aligns with my background in ${skill}.`;
     } else {
-      body = `I came across the ${role} opportunity at ${company} and it aligns well with\nmy experience.`;
+      body = `I recently came across the ${role} opening at ${company} and it aligns with my background.`;
     }
-    text = `Hi ${name},\n\n${body}\n\nI'd really appreciate it if we could connect regarding this role — happy to\nshare my resume or any details that'd help.\n\nJob link: ${url}\n\nThanks and regards,\nRohan Kumar`;
+    text = `Hi ${name},\n\nHope you are doing well.\n\n${body}\n\nI have attached my resume to this message for your review. I would be incredibly grateful if you could refer me or pass my profile to the hiring team.\n\nJob Link: ${url}\n\nThank you so much for your time and support!\n\nBest regards,\nRohan Kumar`;
   }
   generatedText.value = text;
   updateCharCounter();
@@ -246,34 +723,47 @@ function generateMessage() {
 
 document.getElementById('generateBtn').addEventListener('click', generateMessage);
 
-// ---------- Character counter (LinkedIn connection note limit = 300) ----------
+// ---------- Character counter ----------
 function updateCharCounter() {
   if (currentTab !== 'connection') {
     charCounter.textContent = '';
-    charCounter.classList.remove('over');
+    charCounter.className = 'char-counter';
     return;
   }
   const len = generatedText.value.length;
-  charCounter.textContent = `${len} / 300 characters (LinkedIn connection note limit)`;
-  charCounter.classList.toggle('over', len > 300);
+  charCounter.textContent = `${len} / 300 characters`;
+  
+  charCounter.classList.remove('near-limit', 'over');
+  if (len > 300) {
+    charCounter.classList.add('over');
+  } else if (len >= 270) {
+    charCounter.classList.add('near-limit');
+  }
 }
 
 // ---------- Copy to clipboard ----------
 document.getElementById('copyBtn').addEventListener('click', () => {
   if (!generatedText.value) return;
   navigator.clipboard.writeText(generatedText.value).then(() => {
-    copiedMsg.classList.remove('d-none');
-    setTimeout(() => copiedMsg.classList.add('d-none'), 1500);
+    showCopiedToast();
   }).catch(() => {
     // fallback for environments where clipboard API is blocked
     generatedText.removeAttribute('readonly');
     generatedText.select();
     document.execCommand('copy');
     generatedText.setAttribute('readonly', true);
-    copiedMsg.classList.remove('d-none');
-    setTimeout(() => copiedMsg.classList.add('d-none'), 1500);
+    showCopiedToast();
   });
 });
+
+function showCopiedToast() {
+  copiedMsg.classList.remove('d-none');
+  copiedMsg.style.opacity = '1';
+  setTimeout(() => {
+    copiedMsg.style.opacity = '0';
+    setTimeout(() => copiedMsg.classList.add('d-none'), 300);
+  }, 1800);
+}
 
 // ---------- History ----------
 function loadHistory() {
@@ -307,17 +797,22 @@ function renderHistory() {
 
   list.forEach((item, idx) => {
     const wrap = document.createElement('div');
-    wrap.className = 'list-group-item history-item';
+    wrap.className = 'history-item';
     wrap.innerHTML = `
-      <div class="d-flex justify-content-between">
+      <div class="d-flex justify-content-between align-items-start mb-2 gap-2">
         <div>
-          <span class="badge bg-secondary badge-type">${item.type}</span>
-          <strong class="ms-1">${item.company}</strong> — ${item.role} — ${item.name}
-          <div class="text-muted small">${item.date}</div>
+          <span class="badge-custom">${item.type}</span>
+          <strong class="ms-1 text-light-heading" style="font-size: 0.95rem;">${item.company}</strong> 
+          <span class="text-muted" style="font-size: 0.9rem;">&bull; ${item.role} &bull; ${item.name}</span>
+          <div class="text-muted mt-0.5" style="font-size: 0.78rem; opacity: 0.8;">${item.date}</div>
         </div>
-        <button class="btn btn-sm btn-outline-danger delete-history-btn" data-idx="${idx}">Delete</button>
+        <button class="btn btn-sm text-danger border-0 p-1 delete-history-btn" data-idx="${idx}" style="font-size: 0.85rem; opacity: 0.8; transition: opacity 0.2s;" onmouseover="this.style.opacity=1" onmouseout="this.style.opacity=0.8">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 6h18M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2M10 11v6M14 11v6"/>
+          </svg>
+        </button>
       </div>
-      <div class="history-preview mt-1">${item.text}</div>
+      <div class="history-preview">${escapeHtml(item.text)}</div>
     `;
     wrap.querySelector('.delete-history-btn').addEventListener('click', () => {
       const l = loadHistory();
@@ -329,8 +824,10 @@ function renderHistory() {
   });
 }
 
-// Clear All history — custom inline confirm (native confirm() can be blocked
-// inside sandboxed/embedded previews, so we avoid relying on it)
+function escapeHtml(str) {
+  return str.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#039;");
+}
+
 document.getElementById('clearHistoryBtn').addEventListener('click', () => {
   clearConfirmBox.classList.remove('d-none');
 });
@@ -344,7 +841,9 @@ document.getElementById('confirmClearBtn').addEventListener('click', () => {
 });
 
 // ---------- Init ----------
+initTheme();
 loadFields();
+urlWrap.classList.toggle('d-none', currentTab !== 'message');
 skillFieldWrap.classList.toggle('d-none', currentTab !== 'message');
 renderHistory();
 updateCharCounter();
